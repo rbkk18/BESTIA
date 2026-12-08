@@ -76,6 +76,13 @@ input,textarea{font-family:inherit}
 .btn-primary.nudge{animation:nudge 1.6s ease-in-out infinite}
 .btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
 .btn-danger{background:rgba(238,90,79,.12);border:1px solid rgba(238,90,79,.4);color:var(--bad)}
+.pick{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
+.pickrow{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:15px}
+.pickrow.cur{border-color:var(--dc)}
+.pickrow .pn{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:13px}
+.pickrow.done .pn{background:var(--ok);color:#0d0d0c}
+.pickrow .pt{flex:1}
+.pickrow em{font-style:normal;color:var(--mute);font-size:13px}
 .btn.sq{width:58px;flex:none}
 .btn[disabled]{opacity:.35;pointer-events:none}
 
@@ -102,8 +109,9 @@ input,textarea{font-family:inherit}
 .wtitle b{display:block;font-family:var(--disp);font-weight:400;font-size:24px;line-height:1;letter-spacing:.04em;color:var(--dc)}
 .clock{font-weight:700;font-size:15px;color:var(--mute)}
 .segs{display:flex;gap:5px;margin-bottom:18px}
-.seg{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;transition:background .3s,transform .3s}
+.seg{flex:1;height:6px;padding:0;border:0;position:relative;border-radius:3px;background:var(--line);overflow:hidden;transition:background .3s,transform .3s}
 .seg.cur{background:#3a3a36;transform:scaleY(1.5)}
+.seg::after{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px}
 .seg i{display:block;height:100%;width:var(--p);background:var(--dc);transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .step{animation:inRight .42s cubic-bezier(.2,.8,.2,1) both}
 .step.back{animation-name:inLeft}
@@ -396,6 +404,7 @@ function useCountUp(to, ms = 1000) {
 
 /* ============ UI BITS ============ */
 const ICONS = {
+  list: ["M8 6h13", "M8 12h13", "M8 18h13", "M3 6h.01", "M3 12h.01", "M3 18h.01"],
   train: ["M6.5 6.5v11", "M17.5 6.5v11", "M3 9v6", "M21 9v6", "M6.5 12h11"],
   chart: ["M3 3v18h18", "M7 15l4-4 3 3 5-6"],
   history: ["M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l3 2"],
@@ -532,7 +541,9 @@ function Workout({ draft, setDraft, logs, rest, onFinish, onAbort }) {
     if (!entries.length) { setModal("empty"); return; }
     onFinish(entries);
   }
-  const last = draft.step === total - 1;
+  const allDone = plan.steps.every(s => frac(s) === 1);
+  const nextIdx = (() => { for (let k = 1; k < total; k++) { const j = (draft.step + k) % total; if (frac(plan.steps[j]) < 1) return j; } return -1; })();
+  const last = allDone || nextIdx < 0;
   const isSuper = step.items.length > 1;
 
   return <div className="app wk" style={{ "--dc": plan.color }}>
@@ -541,7 +552,7 @@ function Workout({ draft, setDraft, logs, rest, onFinish, onAbort }) {
       <div className="wtitle"><div className="eyebrow">Dzień {draft.day}</div><b>{plan.name}</b></div>
       <Elapsed since={draft.startedAt} />
     </div>
-    <div className="segs">{plan.steps.map((s, i) => <div key={i} className={"seg" + (i === draft.step ? " cur" : "")} style={{ "--p": Math.round(frac(s) * 100) + "%" }}><i /></div>)}</div>
+    <div className="segs">{plan.steps.map((s, i) => <button key={i} className={"seg" + (i === draft.step ? " cur" : "")} style={{ "--p": Math.round(frac(s) * 100) + "%" }} onClick={() => go(i)} aria-label={"Ćwiczenie " + (i + 1)}><i /></button>)}</div>
 
     <div key={draft.step} className={"step" + (dir < 0 ? " back" : "")}>
       <div className="row" style={{ alignItems: "flex-start" }}>
@@ -591,12 +602,16 @@ function Workout({ draft, setDraft, logs, rest, onFinish, onAbort }) {
         {!rest.fired && <><button className="mini" onClick={rest.add.bind(null, 15)}>+15 s</button><button className="mini" onClick={rest.stop}>Pomiń</button></>}
       </div>}
       <div className="row">
-        <button className="btn btn-ghost sq" disabled={draft.step === 0} onClick={() => go(draft.step - 1)} aria-label="Poprzednie ćwiczenie"><Icon n="left" /></button>
+        <button className="btn btn-ghost sq" onClick={() => setModal("list")} aria-label="Lista ćwiczeń"><Icon n="list" /></button>
         {last ? <button className={"btn btn-primary" + (stepDone ? " nudge" : " calm")} onClick={finish}>Zakończ trening</button>
-          : <button className={"btn btn-primary" + (stepDone ? " nudge" : " calm")} onClick={() => go(draft.step + 1)}>{stepDone ? "Dalej" : "Pomiń / dalej"}<Icon n="right" size={20} /></button>}
+          : <button className={"btn btn-primary" + (stepDone ? " nudge" : " calm")} onClick={() => go(nextIdx)}>{stepDone ? "Dalej" : "Pomiń / dalej"}<Icon n="right" size={20} /></button>}
       </div>
     </div></div>
 
+    {modal === "list" && <Modal onClose={() => setModal(null)}><h4>Wybierz ćwiczenie</h4><p>Kolejka do maszyny? Zrób inne i wróć. Dalej przeskoczy do następnego niezrobionego.</p>
+      <div className="pick">{plan.steps.map((s, i) => { const f = frac(s), n = s.items.reduce((a, it) => a + it.sets, 0), d = Math.round(f * n); return <button key={i} className={"pickrow" + (i === draft.step ? " cur" : "") + (f === 1 ? " done" : "")} onClick={() => { go(i); setModal(null); }}>
+        <span className="pn">{f === 1 ? "✓" : i + 1}</span><span className="pt">{s.items.map(x => x.name).join(" + ")}</span><em>{d}/{n}</em></button>; })}</div>
+      <button className="btn btn-ghost" onClick={() => setModal(null)}>Zamknij</button></Modal>}
     {modal === "exit" && <Modal onClose={() => setModal(null)}><h4>Przerwać trening?</h4><p>Zapisane serie możesz zachować albo wszystko porzucić.</p>
       <button className="btn btn-primary calm" onClick={() => { setModal(null); finish(); }}>Zakończ i zapisz</button>
       <button className="btn btn-ghost" onClick={() => setModal(null)}>Wróć do treningu</button>
