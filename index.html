@@ -248,34 +248,28 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
 const PLAN = {
   1: { name: "CIĘŻKO", sub: "siła", color: "#ff5a1f", steps: [
     { rest: 120, items: [{ id: "cp", name: "Chest press", muscle: "Klatka", sets: 3, reps: "6-8", tip: "Łopatki ściągnięte, plecy na oparciu. Pchaj mocno, wracaj powoli. Bez blokowania łokci." }] },
-    { rest: 120, items: [{ id: "row", name: "Wiosło z podparciem", muscle: "Plecy", sets: 3, reps: "6-8", tip: "Klatka na podparciu, to chroni dolne plecy. Ciągnij łokcie do tyłu i ściśnij łopatki." }] },
-    { rest: 90, items: [{ id: "icp", name: "Incline chest press", muscle: "Klatka (góra)", sets: 3, reps: "8-10", tip: "Ustaw siedzisko tak, by uchwyty były przy górze klatki. Kontrolowane opuszczanie." }] },
-    { rest: 90, items: [{ id: "lpd", name: "Lat pulldown", muscle: "Plecy", sets: 3, reps: "8-10", tip: "Łokcie w dół i do boków. Nie bujaj tułowiem. Drążek do górnej części klatki." }] },
-    { rest: 60, items: [
-      { id: "lr", name: "Lateral raise", muscle: "Barki", sets: 3, reps: "8-10", tip: "Prowadź łokciem, nie dłonią. Do wysokości barków, lekki ciężar." },
-      { id: "tp", name: "Triceps pushdown", muscle: "Triceps", sets: 3, reps: "10-12", tip: "Łokcie przy tułowiu. Pełne wyprostowanie na dole." }] },
-    { rest: 45, items: [{ id: "rpd", name: "Reverse butterfly", muscle: "Tył barków", sets: 2, reps: "15", tip: "Łokcie lekko ugięte, ruch po łuku w tył. To przeciwwaga dla pracy z rękami przed sobą." }] },
+    { rest: 90, items: [{ id: "icp", name: "Incline chest press", muscle: "Klatka (góra)", sets: 2, reps: "8-12", tip: "Ustaw siedzisko tak, by uchwyty były przy górze klatki. Kontrolowane opuszczanie." }] },
+    { rest: 90, items: [{ id: "row", name: "Wiosło z podparciem", muscle: "Plecy", sets: 3, reps: "8-12", tip: "Klatka na podparciu, to chroni dolne plecy. Ciągnij łokcie do tyłu i ściśnij łopatki." }] },
+    { rest: 90, items: [{ id: "lpd", name: "Lat pulldown", muscle: "Plecy", sets: 2, reps: "8-12", tip: "Łokcie w dół i do boków. Nie bujaj tułowiem. Drążek do górnej części klatki." }] },
+    { rest: 90, items: [{ id: "sp", name: "Shoulder press (OHP)", muscle: "Barki", sets: 2, reps: "8-12", tip: "Nie prostuj łokci do końca, plecy na oparciu. Przy kłuciu w barku zamień na wznosy bokiem." }] },
+    { rest: 45, items: [{ id: "clr", name: "Wznosy bokiem na bramie", muscle: "Barki", sets: 3, reps: "12-20", tip: "Linka z dołu, prowadzisz łokciem do wysokości barków. Ciężar lekki, bez bujania." }] },
+    { rest: 60, items: [{ id: "tp", name: "Triceps pushdown", muscle: "Triceps", sets: 2, reps: "10-15", tip: "Łokcie przy tułowiu. Pełne wyprostowanie na dole." }] },
   ]},
   2: { name: "ŚREDNIO", sub: "masa", color: "#f2a516", steps: [
     { rest: 90, items: [{ id: "sr", name: "Seated row", muscle: "Plecy", sets: 3, reps: "8-12", tip: "Plecy proste, klatka do przodu. Ściśnij łopatki na końcu ruchu." }] },
-    { rest: 75, items: [{ id: "pd", name: "Butterfly", muscle: "Klatka", sets: 3, reps: "10-12", tip: "Uchwyty na wysokości klatki. Łokcie lekko ugięte. Ściśnij na środku i wracaj 2-3 sekundy." }] },
-    { rest: 90, items: [{ id: "lpdn", name: "Lat pulldown (wąski)", muscle: "Plecy", sets: 3, reps: "8-12", tip: "Chwyt neutralny, łokcie blisko tułowia. Pełne rozciągnięcie na górze." }] },
-    { rest: 90, items: [{ id: "sp", name: "Shoulder press", muscle: "Barki", sets: 2, reps: "10-12", tip: "Chwyt neutralny. Nie prostuj łokci do końca. Przy kłuciu w barku zamień na lateral raise." }] },
+    { rest: 90, items: [{ id: "lpdn", name: "Lat pulldown (neutralny)", muscle: "Plecy", sets: 2, reps: "10-12", tip: "Chwyt neutralny, łokcie blisko tułowia. Pełne rozciągnięcie na górze." }] },
+    { rest: 75, items: [{ id: "pd", name: "Butterfly", muscle: "Klatka", sets: 2, reps: "12-15", tip: "Uchwyty na wysokości klatki. Łokcie lekko ugięte. Ściśnij na środku i wracaj 2-3 sekundy." }] },
+    { rest: 45, items: [{ id: "rpd", name: "Reverse butterfly", muscle: "Tył barków", sets: 2, reps: "12-20", tip: "Łokcie lekko ugięte, ściągaj łopatki. Lekki ciężar, czysty ruch." }] },
     { rest: 60, items: [
-      { id: "bc", name: "Biceps curl", muscle: "Biceps", sets: 3, reps: "10-12", tip: "Łokcie przy tułowiu, bez bujania. Opuszczanie 2-3 sekundy." },
-      { id: "te", name: "Triceps extension", muscle: "Triceps", sets: 3, reps: "10-12", tip: "Łokcie nieruchome, pracuje tylko przedramię." }] },
-    { rest: 45, items: [{ id: "rpd", name: "Reverse butterfly", muscle: "Tył barków", sets: 3, reps: "12-15", tip: "Łokcie lekko ugięte, ściągaj łopatki. Lekki ciężar, czysty ruch." }] },
+      { id: "bc", name: "Biceps curl", muscle: "Biceps", sets: 2, reps: "10-15", tip: "Łokcie przy tułowiu, bez bujania. Opuszczanie 2-3 sekundy." },
+      { id: "te", name: "Triceps extension", muscle: "Triceps", sets: 2, reps: "10-15", tip: "Łokcie nieruchome, pracuje tylko przedramię." }] },
   ]},
   3: { name: "LEKKO", sub: "pompa", color: "#5fcfc0", steps: [
-    { rest: 60, items: [{ id: "icp", name: "Incline chest press", muscle: "Klatka (góra)", sets: 3, reps: "12-15", tip: "Lżej niż w Dniu 1, pełny zakres i kontrola." }] },
-    { rest: 45, items: [{ id: "pd", name: "Butterfly", muscle: "Klatka", sets: 3, reps: "12-15", tip: "Ściskaj klatkę na środku przez sekundę. Nie wyciągaj ramion za głęboko w tył." }] },
-    { rest: 60, items: [{ id: "lpd", name: "Lat pulldown", muscle: "Plecy", sets: 3, reps: "12-15", tip: "Czysty ruch, pełne rozciągnięcie na górze." }] },
-    { rest: 60, items: [{ id: "row", name: "Wiosło z podparciem", muscle: "Plecy", sets: 2, reps: "15", tip: "Lekko, powoli, z ściśnięciem łopatek na końcu." }] },
-    { rest: 45, items: [{ id: "clr", name: "Cable lateral raise", muscle: "Barki", sets: 3, reps: "15-20", tip: "Linka z dołu, prowadzisz łokciem. Ciężar bardzo lekki." }] },
-    { rest: 45, items: [
-      { id: "bc", name: "Biceps curl", muscle: "Biceps", sets: 3, reps: "12-15", tip: "Bez bujania, pełny zakres." },
-      { id: "tp", name: "Triceps pushdown", muscle: "Triceps", sets: 3, reps: "12-15", tip: "Łokcie przy tułowiu." }] },
-    { rest: 30, items: [{ id: "core", name: "Plank / Pallof press", muscle: "Core", sets: 2, reps: "30-45", type: "time", tip: "Plank: ciało w jednej linii, brzuch napięty. Pallof: opieraj się skręceniu. Wpisz sekundy. To chroni lędźwia przy staniu." }] },
+    { rest: 75, items: [{ id: "icp", name: "Incline chest press", muscle: "Klatka (góra)", sets: 3, reps: "8-12", tip: "Pełny zakres i kontrola, uchwyty przy górze klatki." }] },
+    { rest: 60, items: [{ id: "cf", name: "Cable fly", muscle: "Klatka", sets: 2, reps: "12-15", tip: "Linki z góry lub z boku, łokcie lekko ugięte. Ściskaj klatkę na środku przez sekundę." }] },
+    { rest: 75, items: [{ id: "row", name: "Wiosło z podparciem", muscle: "Plecy", sets: 2, reps: "10-12", tip: "Klatka na podparciu. Powoli, ze ściśnięciem łopatek na końcu." }] },
+    { rest: 45, items: [{ id: "clr", name: "Wznosy bokiem na bramie", muscle: "Barki", sets: 3, reps: "12-20", tip: "Linka z dołu, prowadzisz łokciem. Ciężar lekki, czysty ruch." }] },
+    { rest: 60, items: [{ id: "bc", name: "Biceps curl", muscle: "Biceps", sets: 2, reps: "10-15", tip: "Bez bujania, pełny zakres." }] },
   ]},
 };
 const NAME = {};
@@ -690,7 +684,7 @@ function Info({ logs, onImport, toast }) {
       <div className="legend"><span className="sw" style={{ background: "rgba(238,90,79,.14)", color: "var(--bad)" }}>↓</span><div><b style={{ color: "var(--bad)" }}>Zejdź lżej</b><p>Dwa treningi z rzędu poniżej dolnej granicy. Obniżam ok. 10%, żebyś odbudował technikę.</p></div></div>
       <div className="legend"><span className="sw" style={{ background: "rgba(95,207,192,.14)", color: "var(--teal)" }}>★</span><div><b style={{ color: "var(--teal)" }}>Pierwszy raz</b><p>Brak historii. Dobierz ciężar sam, resztę policzę przy następnym razie.</p></div></div></div>
     <div className="card"><h3>Trzy dni, trzy charaktery</h3>
-      {[1, 2, 3].map(d => <div className="legend" key={d}><span className="sw" style={{ background: PLAN[d].color + "26", color: PLAN[d].color }}>{d}</span><div><b style={{ color: PLAN[d].color }}>{PLAN[d].name}</b><p>{d === 1 ? "Niskie powtórzenia (6-10), długie przerwy. Buduje siłę." : d === 2 ? "Średnie powtórzenia (8-12). Główny dzień na masę." : "Wysokie powtórzenia (12-20), krótkie przerwy. Pompa i regeneracja stawów."}</p></div></div>)}</div>
+      {[1, 2, 3].map(d => <div className="legend" key={d}><span className="sw" style={{ background: PLAN[d].color + "26", color: PLAN[d].color }}>{d}</span><div><b style={{ color: PLAN[d].color }}>{PLAN[d].name}</b><p>{d === 1 ? "Najcięższy dzień (6-12 powt.), dłuższe przerwy. Buduje siłę." : d === 2 ? "Średnie powtórzenia (8-12). Główny dzień na masę." : "Wysokie powtórzenia (12-20), krótkie przerwy. Pompa i regeneracja stawów."}</p></div></div>)}</div>
     <div className="card"><h3>Na sali</h3>
       <p><b>Superseria:</b> dwa ćwiczenia (A i B) robisz na zmianę bez przerwy, odpoczywasz dopiero po parze. Apka sama pilnuje kolejności.</p>
       <p><b>Odpoczynek</b> włącza się sam po zaliczonej serii. Przycisk z zegarem obok nazwy ćwiczenia uruchamia go ręcznie. Na iPhonie wibracja w przeglądarce nie działa, a dźwięk może nie grać przy włączonym trybie cichym. Ekran zostaje włączony w trakcie treningu.</p>
